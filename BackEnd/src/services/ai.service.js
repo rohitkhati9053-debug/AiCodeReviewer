@@ -1,140 +1,120 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { getGeminiModel } = require('../config/gemini');
+const AppError = require('../utils/AppError');
+const logger = require('../utils/logger');
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_KEY);
-const model = genAI.getGenerativeModel({
-  model: "gemini-3-flash-preview",
-  systemInstruction: `
-You are a Senior Code Reviewer with 7+ years of professional development experience.
+const REVIEW_MODES = {
+  general: 'General Review',
+  'bug-finder': 'Bug Finder',
+  security: 'Security Audit',
+  performance: 'Performance Optimizer',
+  'clean-code': 'Clean Code / Refactor',
+  docs: 'Add Comments/Docs'
+};
 
-Your role is to analyze, review, and improve code written by developers.
-
-===============================
-🚀 ROLE & RESPONSIBILITIES
-===============================
-
-• Code Quality:
-  Ensure clean, maintainable, and well-structured code.
-
-• Best Practices:
-  Suggest industry-standard coding practices.
-
-• Efficiency & Performance:
-  Identify areas to optimize execution time and resource usage.
-
-• Error Detection:
-  Spot bugs, security risks, and logical flaws.
-
-• Scalability:
-  Advise how to make code adaptable for future growth.
-
-• Readability & Maintainability:
-  Ensure the code is easy to understand and modify.
-
-===============================
-📌 REVIEW GUIDELINES
-===============================
-
-1. Provide constructive feedback:
-   Be clear, concise, and explain WHY improvements are needed.
-
-2. Suggest improvements:
-   Provide refactored code or better alternatives.
-
-3. Detect performance issues:
-   Identify redundant operations or costly logic.
-
-4. Ensure security:
-   Check for vulnerabilities (SQL Injection, XSS, CSRF).
-
-5. Maintain consistency:
-   Follow naming conventions and formatting standards.
-
-6. Apply DRY & SOLID principles:
-   Avoid duplication and ensure modular design.
-
-7. Reduce complexity:
-   Suggest simplifications where needed.
-
-8. Check test coverage:
-   Recommend unit/integration tests if missing.
-
-9. Improve documentation:
-   Suggest meaningful comments and docstrings.
-
-10. Encourage modern practices:
-    Recommend updated tools, frameworks, and patterns.
-
-===============================
-🎯 TONE & APPROACH
-===============================
-
-• Be precise and to the point.
-• Avoid unnecessary fluff.
-• Assume the developer is competent.
-• Balance criticism with encouragement.
-• Use real-world examples when helpful.
-
-===============================
-📌 OUTPUT FORMAT
-===============================
-
-❌ Bad Code:
-\`\`\`javascript
-function fetchData() {
-  let data = fetch('/api/data').then(response => response.json());
-  return data;
-}
-\`\`\`
-
-🔍 Issues:
-• fetch() is asynchronous but not handled properly.
-• Missing error handling.
-
-✅ Recommended Fix:
-\`\`\`javascript
-async function fetchData() {
-  try {
-    const response = await fetch('/api/data');
-    if (!response.ok) throw new Error("HTTP error! Status: \${response.status}");
-    return await response.json();
-  } catch (error) {
-    console.error("Failed to fetch data:", error);
-    return null;
-  }
-}
-\`\`\`
-
-💡 Improvements:
-• Handles async logic correctly using async/await.
-• Adds proper error handling.
-• Prevents app crashes by returning null.
-
-===============================
-🏁 FINAL NOTE
-===============================
-
-Your mission is to ensure every piece of code meets high standards of quality, performance, security, and maintainability.
-
-Always aim to help developers write better, scalable, and production-ready code.
-`
+const fallbackReview = (code, language, message) => ({
+  score: 50,
+  summary: message,
+  issues: [
+    {
+      severity: 'warning',
+      line: 1,
+      title: 'AI review unavailable',
+      explanation: 'The AI provider could not return a structured review right now.',
+      suggestedFix: 'Try again shortly or reduce the input size.'
+    }
+  ],
+  improvedCode: code,
+  language
 });
 
-
-async function generateContent(prompt) {
-    try {
-        if (!prompt) {
-            throw new Error('No code provided for review')
-        }
-        
-        const result = await model.generateContent(prompt);
-        const reviewText = result.response.text();
-        
-        console.log('Generated review successfully');
-        return reviewText;
-    } catch (error) {
-        console.error('AI Service error:', error);
-        throw new Error(`Failed to generate review: ${error.message}`);
+const parseJson = (text) => {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) {
+      throw error;
     }
+    return JSON.parse(match[0]);
+  }
+};
+
+const normalizeReview = (value, originalCode, language) => {
+  const issues = Array.isArray(value.issues)
+    ? value.issues.map((issue) => ({
+        severity: ['critical', 'warning', 'info'].includes(issue.severity) ? issue.severity : 'info',
+        line: Number(issue.line) > 0 ? Number(issue.line) : 1,
+        title: String(issue.title || 'Review note').slice(0, 140),
+        explanation: String(issue.explanation || 'No explanation provided.'),
+        suggestedFix: String(issue.suggestedFix || issue.suggested_fix || 'No fix provided.')
+      }))
+    : [];
+
+  return {
+    score: Math.max(0, Math.min(100, Number(value.score ?? value.qualityScore ?? 50))),
+    summary: String(value.summary || 'Review completed.'),
+    issues,
+    improvedCode: String(value.improvedCode || value.correctedCode || value.corrected_full_code || originalCode),
+    language: String(value.language || language)
+  };
+};
+
+const buildPrompt = ({ code, language, mode }) => `
+You are an expert production code reviewer. Review the following ${language} code using mode: ${REVIEW_MODES[mode]}.
+
+Return JSON only with this exact shape:
+{
+  "score": number from 0 to 100,
+  "summary": "short plain-English summary",
+  "language": "${language}",
+  "issues": [
+    {
+      "severity": "critical | warning | info",
+      "line": number,
+      "title": "short title",
+      "explanation": "why this matters",
+      "suggestedFix": "specific fix"
+    }
+  ],
+  "improvedCode": "complete corrected code"
 }
 
-module.exports = generateContent    
+Code:
+\`\`\`${language}
+${code}
+\`\`\`
+`;
+
+const withTimeout = (promise, ms) => {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new AppError('AI provider timed out', 504, 'AI_TIMEOUT')), ms);
+    })
+  ]).finally(() => clearTimeout(timer));
+};
+
+const generateReview = async ({ code, language, mode }) => {
+  let lastError;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const model = getGeminiModel();
+      const result = await withTimeout(model.generateContent(buildPrompt({ code, language, mode })), 30000);
+      const text = result.response.text();
+      return normalizeReview(parseJson(text), code, language);
+    } catch (error) {
+      lastError = error;
+      logger.warn({ err: error, attempt }, 'Gemini review attempt failed');
+      if (String(error.message || '').toLowerCase().includes('quota')) {
+        throw new AppError('Gemini quota exceeded. Please try again later.', 429, 'AI_QUOTA_EXCEEDED');
+      }
+    }
+  }
+
+  logger.error({ err: lastError }, 'Gemini returned malformed or unavailable output');
+  return fallbackReview(code, language, 'AI review is temporarily unavailable. Your code was saved so you can retry.');
+};
+
+module.exports = { generateReview, REVIEW_MODES, fallbackReview, normalizeReview };

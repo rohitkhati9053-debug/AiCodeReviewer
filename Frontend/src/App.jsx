@@ -1,85 +1,29 @@
-import { useState, useEffect } from 'react'
-import "prismjs/themes/prism-tomorrow.css"
-import Editor from "react-simple-code-editor"
-import prism from "prismjs"
-import Markdown from "react-markdown"
-import rehypeHighlight from "rehype-highlight";
-import "highlight.js/styles/github-dark.css";
-import axios from 'axios'
-import './App.css'
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import ProtectedRoute from './routes/ProtectedRoute';
+import PublicRoute from './routes/PublicRoute';
+import 'prismjs/themes/prism-tomorrow.css';
+import './App.css';
 
-function App() {
-  const [code, setCode] = useState(`function sum() {
-  return 1 + 1
-}`)
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const SharedReview = lazy(() => import('./pages/SharedReview'));
 
-  const [review, setReview] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    prism.highlightAll()
-  }, [review])
-
-  async function reviewCode() {
-    if (!code.trim()) {
-      setReview('⚠️ Please enter some code to review')
-      return
-    }
-    
-    setLoading(true)
-    try {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
-      const response = await axios.post(`${API_URL}/ai/get-review`, { code })
-      setReview(response.data.review)
-    } catch (error) {
-      const errorMsg = error.response?.data?.error || error.message || 'Unknown error occurred'
-      setReview(`❌ Error: ${errorMsg}`)
-      console.error('Review failed:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
+export default function App() {
   return (
-    <>
-      <main>
-        <div className="left">
-          <div className="code">
-            <Editor
-              value={code}
-              onValueChange={code => setCode(code)}
-              highlight={code => prism.highlight(code, prism.languages.javascript, "javascript")}
-              padding={10}
-              style={{
-                fontFamily: '"Fira code", "Fira Mono", monospace',
-                fontSize: 16,
-                border: "1px solid #ddd",
-                borderRadius: "5px",
-                height: "100%",
-                width: "100%"
-              }}
-            />
-          </div>
-          <div
-            onClick={reviewCode}
-            className="review"
-            style={{ opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto' }}
-          >
-            {loading ? 'Reviewing...' : 'Review'}
-          </div>
-        </div>
-        <div className="right">
-          <Markdown
-
-            rehypePlugins={[ rehypeHighlight ]}
-
-          >{review}</Markdown>
-        </div>
-      </main>
-    </>
-  )
+    <Suspense fallback={<div className="center-screen">Loading...</div>}>
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Dashboard />} />
+        </Route>
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+        </Route>
+        <Route path="/share/:shareId" element={<SharedReview />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
 }
-
-
-
-export default App
