@@ -1,0 +1,1 @@
+{ "$schema": "https://openapi.vercel.sh/vercel.json", "buildCommand": "npm run build -w @reviewly/shared && npm run build -w @reviewly/web", "installCommand": "npm install", "framework": "nextjs" }
