@@ -48,8 +48,10 @@ export default function Dashboard() {
         createChat={chats.createChat}
         renameChat={chats.renameChat}
         deleteChat={chats.deleteChat}
+        loading={chats.loading}
       />
       <section className="workspace">
+        {chats.loading ? <div className="app-busy-bar" aria-label="Refreshing chats"><i /></div> : null}
         <Topbar onMenu={() => setSidebarOpen(true)} stats={chats.stats} />
         <MessageTimeline messages={chats.messages} onSelectReview={selectReview} />
         <div className="work-grid">

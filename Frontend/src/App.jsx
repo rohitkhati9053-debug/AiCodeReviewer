@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import PublicRoute from './routes/PublicRoute';
-import 'prismjs/themes/prism-tomorrow.css';
+import { PageLoader } from './components/ui/LoadingSpinner';
 import './App.css';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -12,7 +12,7 @@ const SharedReview = lazy(() => import('./pages/SharedReview'));
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="center-screen">Loading...</div>}>
+    <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Dashboard />} />
