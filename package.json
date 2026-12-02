@@ -1,0 +1,28 @@
+{
+  "name": "reviewly",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api -c magenta,cyan \"npm run dev -w @reviewly/web\" \"npm run dev -w @reviewly/api\"",
+    "build": "npm run build -w @reviewly/shared && npm run build -w @reviewly/api && npm run build -w @reviewly/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @reviewly/api",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "overrides": { "next": { "postcss": "8.5.34" } },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "postcss": "^8.5.34"
+  }
+}

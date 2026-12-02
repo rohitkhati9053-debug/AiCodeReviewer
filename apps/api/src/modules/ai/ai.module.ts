@@ -1,0 +1,1 @@
+import{Module}from'@nestjs/common';import{AI_PROVIDER}from'./ai.provider';import{GeminiProvider}from'./gemini.provider';@Module({providers:[GeminiProvider,{provide:AI_PROVIDER,useExisting:GeminiProvider}],exports:[AI_PROVIDER]})export class AiModule{}
