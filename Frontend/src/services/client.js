@@ -14,7 +14,14 @@ api.interceptors.response.use(
   async (error) => {
     try {
       const original = error.config;
+<<<<<<< HEAD
       const isAuthEndpoint = original?.url?.includes('/auth/login') || original?.url?.includes('/auth/signup');
+=======
+      const isAuthEndpoint =
+        original?.url?.includes('/auth/login') ||
+        original?.url?.includes('/auth/signup') ||
+        original?.url?.includes('/auth/refresh');
+>>>>>>> secondcommit
 
       if (error.response?.status === 401 && original && !original._retry && !isAuthEndpoint) {
         original._retry = true;

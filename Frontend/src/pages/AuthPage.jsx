@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+<<<<<<< HEAD
+=======
+import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+>>>>>>> secondcommit
 
 const validate = ({ name, email, password }, mode) => {
   const errors = {};
@@ -42,7 +46,10 @@ export default function AuthPage({ mode }) {
   return (
     <main className="auth-shell">
       <section className="auth-copy">
+<<<<<<< HEAD
         <p className="eyebrow">Resume-grade full-stack product</p>
+=======
+>>>>>>> secondcommit
         <h1>AI Code Reviewer</h1>
         <p>Structured code reviews with chat history, diffable fixes, secure sessions, and quota-saving cache.</p>
       </section>
@@ -76,7 +83,11 @@ export default function AuthPage({ mode }) {
           {errors.password ? <span>{errors.password}</span> : null}
         </label>
         <button className="primary-button full" disabled={loading} type="submit">
+<<<<<<< HEAD
           {loading ? 'Working...' : mode === 'signup' ? 'Sign up' : 'Log in'}
+=======
+          {loading ? <LoadingSpinner label={mode === 'signup' ? 'Creating account' : 'Signing in'} /> : mode === 'signup' ? 'Sign up' : 'Log in'}
+>>>>>>> secondcommit
         </button>
         <p>
           {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}

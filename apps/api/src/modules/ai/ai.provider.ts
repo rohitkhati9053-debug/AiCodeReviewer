@@ -1,0 +1,1 @@
+import type{Review,ReviewMode}from'@reviewly/shared';export interface ReviewInput{code:string;language:string;mode:ReviewMode}export interface AiProvider{review(input:ReviewInput,signal?:AbortSignal):Promise<Review>}export const AI_PROVIDER=Symbol('AI_PROVIDER');

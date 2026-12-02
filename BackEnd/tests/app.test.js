@@ -30,7 +30,11 @@ jest.mock('@google/generative-ai', () => ({
 const app = require('../src/app');
 const Chat = require('../src/models/Chat');
 
+<<<<<<< HEAD
 const signup = async (email = 'user@example.com') =>
+=======
+const signup = (email = 'user@example.com') =>
+>>>>>>> secondcommit
   request(app)
     .post('/api/v1/auth/signup')
     .send({ name: 'Test User', email, password: 'Password1' });
@@ -79,6 +83,21 @@ describe('auth flow', () => {
 
     expect(failed.body.code).toBe('INVALID_CREDENTIALS');
   });
+<<<<<<< HEAD
+=======
+
+  test('rotates refresh tokens and preserves the authenticated session', async () => {
+    const agent = request.agent(app);
+    await agent
+      .post('/api/v1/auth/signup')
+      .send({ name: 'Refresh User', email: 'refresh@example.com', password: 'Password1' })
+      .expect(201);
+
+    await agent.post('/api/v1/auth/refresh').expect(200);
+    const current = await agent.get('/api/v1/auth/me').expect(200);
+    expect(current.body.data.user.email).toBe('refresh@example.com');
+  });
+>>>>>>> secondcommit
 });
 
 describe('chat ownership', () => {
@@ -96,6 +115,12 @@ describe('chat ownership', () => {
     const list = await agent.get('/api/v1/chats').expect(200);
     expect(list.body.data.chats).toHaveLength(1);
 
+<<<<<<< HEAD
+=======
+    const fetched = await agent.get(`/api/v1/chats/${chatId}`).expect(200);
+    expect(fetched.body.data.chat.title).toBe('Initial');
+
+>>>>>>> secondcommit
     const renamed = await agent.patch(`/api/v1/chats/${chatId}`).send({ title: 'Renamed' }).expect(200);
     expect(renamed.body.data.chat.title).toBe('Renamed');
 
@@ -132,6 +157,25 @@ describe('reviews', () => {
     expect(messages.body.data.messages).toHaveLength(2);
   });
 
+<<<<<<< HEAD
+=======
+  test('streams a completed review over server-sent events', async () => {
+    const agent = request.agent(app);
+    await agent
+      .post('/api/v1/auth/signup')
+      .send({ name: 'Stream Reviewer', email: 'stream@example.com', password: 'Password1' })
+      .expect(201);
+
+    const response = await agent
+      .post('/api/v1/reviews/stream')
+      .send({ code: 'const value = 1', language: 'javascript', mode: 'general' })
+      .expect(200);
+
+    expect(response.headers['content-type']).toMatch(/text\/event-stream/);
+    expect(response.text).toContain('event: complete');
+  });
+
+>>>>>>> secondcommit
   test('rejects empty review input', async () => {
     const agent = request.agent(app);
     await agent.post('/api/v1/auth/signup').send({ name: 'Bad Input', email: 'bad@example.com', password: 'Password1' });
@@ -171,6 +215,21 @@ describe('reviews', () => {
 });
 
 describe('health and limits', () => {
+<<<<<<< HEAD
+=======
+  test('allows the Vite fallback origin to make credentialed API requests', async () => {
+    const response = await request(app)
+      .options('/api/v1/auth/signup')
+      .set('Origin', 'http://localhost:5174')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type')
+      .expect(204);
+
+    expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5174');
+    expect(response.headers['access-control-allow-credentials']).toBe('true');
+  });
+
+>>>>>>> secondcommit
   test('returns health status', async () => {
     const response = await request(app).get('/api/health').expect(200);
     expect(response.body.data.db).toBe('connected');

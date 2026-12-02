@@ -1,0 +1,36 @@
+{
+  "name": "@reviewly/web",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^4.1.3",
+    "@monaco-editor/react": "^4.7.0",
+    "@reviewly/shared": "*",
+    "@tanstack/react-query": "^5.68.0",
+    "framer-motion": "^12.5.0",
+    "lucide-react": "^0.483.0",
+    "next": "^15.5.29",
+    "next-themes": "^0.4.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-hook-form": "^7.54.2",
+    "sonner": "^2.0.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "eslint": "^9.22.0",
+    "eslint-config-next": "15.2.4",
+    "typescript": "^5.8.2"
+  }
+}

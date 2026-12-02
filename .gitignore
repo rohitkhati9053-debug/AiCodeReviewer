@@ -3,6 +3,10 @@ node_modules/
 .env.*
 !.env.example
 dist/
+<<<<<<< HEAD
+=======
+.next/
+>>>>>>> secondcommit
 build/
 coverage/
 logs/
@@ -22,3 +26,7 @@ mongo-data/
 redis-data/
 tmp/
 .cache/
+<<<<<<< HEAD
+=======
+*.tsbuildinfo
+>>>>>>> secondcommit

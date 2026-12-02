@@ -48,8 +48,15 @@ export default function Dashboard() {
         createChat={chats.createChat}
         renameChat={chats.renameChat}
         deleteChat={chats.deleteChat}
+<<<<<<< HEAD
       />
       <section className="workspace">
+=======
+        loading={chats.loading}
+      />
+      <section className="workspace">
+        {chats.loading ? <div className="app-busy-bar" aria-label="Refreshing chats"><i /></div> : null}
+>>>>>>> secondcommit
         <Topbar onMenu={() => setSidebarOpen(true)} stats={chats.stats} />
         <MessageTimeline messages={chats.messages} onSelectReview={selectReview} />
         <div className="work-grid">

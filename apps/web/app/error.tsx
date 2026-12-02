@@ -1,0 +1,2 @@
+'use client';
+export default function ErrorPage({ reset }: { reset: () => void }) { return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}><div><h1>Something went wrong</h1><p style={{ color: 'var(--muted)' }}>Your work is safe. Try loading this view again.</p><button className="button button-primary" onClick={reset}>Try again</button></div></main>; }

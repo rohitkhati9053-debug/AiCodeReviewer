@@ -9,6 +9,10 @@ import 'prismjs/components/prism-go';
 import 'prismjs/components/prism-sql';
 import { Play, Square } from 'lucide-react';
 import { detectLanguage, languageOptions } from '../../utils/language';
+<<<<<<< HEAD
+=======
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+>>>>>>> secondcommit
 
 const modeOptions = [
   ['general', 'General Review'],
@@ -59,7 +63,11 @@ export default function CodeEditor({ code, setCode, language, setLanguage, mode,
         </select>
         {loading ? (
           <button className="secondary-button" type="button" onClick={onCancel}>
+<<<<<<< HEAD
             <Square size={16} /> Stop
+=======
+            <Square size={16} /> Stop review
+>>>>>>> secondcommit
           </button>
         ) : (
           <button className="primary-button" type="button" onClick={onSubmit}>
@@ -68,13 +76,21 @@ export default function CodeEditor({ code, setCode, language, setLanguage, mode,
         )}
       </div>
       <div className="editor-shell" onKeyDown={handleKeyDown}>
+<<<<<<< HEAD
+=======
+        {loading ? <div className="editor-loading-overlay"><LoadingSpinner label="Reviewing your code" /></div> : null}
+>>>>>>> secondcommit
         <Editor
           value={code}
           onValueChange={setCode}
           highlight={(value) => prism.highlight(value, prism.languages[language] || prism.languages.javascript, language)}
           padding={18}
           textareaId="code-editor"
+<<<<<<< HEAD
           style={{ fontFamily: '"Fira Code", "SFMono-Regular", Consolas, monospace', fontSize: 14, minHeight: '100%' }}
+=======
+          style={{ fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", monospace', fontSize: 14, minHeight: '100%', lineHeight: 1.75 }}
+>>>>>>> secondcommit
         />
       </div>
     </section>

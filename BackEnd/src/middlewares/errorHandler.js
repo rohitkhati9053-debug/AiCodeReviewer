@@ -1,6 +1,10 @@
 const logger = require('../utils/logger');
 
+<<<<<<< HEAD
 const errorHandler = (error, req, res, next) => {
+=======
+const errorHandler = (error, req, res, _next) => {
+>>>>>>> secondcommit
   const statusCode = error.statusCode || 500;
   const code = error.code || 'INTERNAL_ERROR';
   const message = error.isOperational ? error.message : 'Something went wrong';

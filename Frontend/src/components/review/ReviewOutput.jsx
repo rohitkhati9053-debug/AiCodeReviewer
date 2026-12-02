@@ -2,6 +2,10 @@ import { Copy, Download, FileText, Link as LinkIcon, ShieldAlert } from 'lucide-
 import toast from 'react-hot-toast';
 import { reviewApi } from '../../services/reviewApi';
 import { downloadMarkdown, downloadPdf } from '../../utils/exportReview';
+<<<<<<< HEAD
+=======
+import { LoadingSpinner } from '../ui/LoadingSpinner';
+>>>>>>> secondcommit
 
 const severityClass = {
   critical: 'critical',
@@ -47,6 +51,10 @@ export default function ReviewOutput({ review, currentReviewId, originalCode, ca
   if (review.pending) {
     return (
       <section className="panel review-panel">
+<<<<<<< HEAD
+=======
+        <div className="review-loading-copy"><LoadingSpinner size={20} label={review.summary || 'Analysing code'} /></div>
+>>>>>>> secondcommit
         <div className="skeleton large" />
         <div className="skeleton" />
         <div className="skeleton short" />

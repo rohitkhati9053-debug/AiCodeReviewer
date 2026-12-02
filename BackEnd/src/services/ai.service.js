@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 const env = require('../config/env');
+=======
+>>>>>>> secondcommit
 const { getGeminiModel } = require('../config/gemini');
 const AppError = require('../utils/AppError');
 const logger = require('../utils/logger');
@@ -86,6 +89,7 @@ ${code}
 \`\`\`
 `;
 
+<<<<<<< HEAD
 const withTimeout = (promise, ms) =>
   Promise.race([
     promise,
@@ -96,6 +100,17 @@ const withTimeout = (promise, ms) =>
       }, ms);
     })
   ]);
+=======
+const withTimeout = (promise, ms) => {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new AppError('AI provider timed out', 504, 'AI_TIMEOUT')), ms);
+    })
+  ]).finally(() => clearTimeout(timer));
+};
+>>>>>>> secondcommit
 
 const generateReview = async ({ code, language, mode }) => {
   let lastError;

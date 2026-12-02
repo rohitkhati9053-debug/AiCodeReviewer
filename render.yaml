@@ -1,5 +1,6 @@
 services:
   - type: web
+<<<<<<< HEAD
     name: ai-code-reviewer-api
     env: node
     rootDir: BackEnd
@@ -24,3 +25,21 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+=======
+    name: reviewly-api
+    env: node
+    rootDir: .
+    plan: free
+    buildCommand: npm ci && npm run build -w @reviewly/shared && npm run build -w @reviewly/api
+    startCommand: npm run start:prod -w @reviewly/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: CLIENT_URL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: MONGO_URI, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: JWT_ACCESS_SECRET, generateValue: true }
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+>>>>>>> secondcommit
